@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+pip-wheel-metadata/
+.installed.cfg
+MANIFEST
+
+# Virtual envs
+.venv/
+venv/
+env/
+ENV/
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.cache/
+coverage.xml
+*.cover
+nosetests.xml
+
+# Type checkers / linters
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project local artifacts
+*.log
+*.bak
+*.bak.*
+/tmp/
+/.env
+/.env.local
+
+# Local runtime configuration that should NOT be committed
+# (these live under /etc/usv-udp-router on the boat; if mirrored locally for
+# testing, they may contain RTSP credentials — keep them out of git).
+xsens.env
+starfish.env
+video.env
+config.json
+backups/
+
+# Templates committed in repo (used by install.sh) — allowlist explicitly.
+!systemd/env-templates/
+!systemd/env-templates/*.env
+
+# CLAUDE
+.claude
+CLAUDE.md
+
+# Local boat session captures (snapshots, install logs, ad-hoc scripts).
+boat-snapshots/

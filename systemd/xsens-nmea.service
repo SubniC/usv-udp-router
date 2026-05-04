@@ -1,0 +1,30 @@
+[Unit]
+Description=XSens MTi NMEA -> UDP bridge
+Wants=network-online.target
+After=network-online.target dev-serial-by\x2did-usb\x2dXsens_MTi_USB_Converter_DB9YBIKP\x2dif00\x2dport0.device
+Requires=dev-serial-by\x2did-usb\x2dXsens_MTi_USB_Converter_DB9YBIKP\x2dif00\x2dport0.device
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/Xsens
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/usv-udp-router/xsens.env
+
+# Wrapper bash: garantiza expansión de variables y --mirror-ip condicional
+# (si MIRROR_IP está vacío, no se pasa el flag).
+ExecStart=/usr/bin/bash -lc 'set -e; \
+  args="--nmea PSONCMS,PTCF --freq 100 \
+    --port /dev/serial/by-id/usb-Xsens_MTi_USB_Converter_DB9YBIKP-if00-port0 \
+    --udp-ip $UDP_DEST_IP --udp-port $UDP_DEST_PORT --chunk 1024"; \
+  if [ -n "$MIRROR_IP" ]; then args="$args --mirror-ip $MIRROR_IP"; fi; \
+  exec /usr/bin/python3 protocol_proxy_nmea.py $args'
+
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

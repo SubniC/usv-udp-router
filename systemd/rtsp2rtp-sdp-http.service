@@ -1,0 +1,36 @@
+[Unit]
+Description=SDP HTTP server (serves cam.sdp produced by rtsp2rtp-local)
+BindsTo=rtsp2rtp-local.service
+After=rtsp2rtp-local.service
+PartOf=rtsp2rtp-local.service
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+EnvironmentFile=/etc/usv-udp-router/video.env
+
+# Serve only the directory containing the SDP. Derive it from SDP_PATH so
+# the dir is dedicated and never accidentally shares space with logs etc.
+ExecStart=/usr/bin/bash -lc 'exec /usr/bin/python3 -m http.server "${HTTP_PORT}" --directory "$(dirname "$SDP_PATH")"'
+
+Restart=on-failure
+RestartSec=2
+KillMode=control-group
+TimeoutStopSec=5
+
+# Hardenings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+StandardOutput=journal
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

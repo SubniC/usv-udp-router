@@ -1,0 +1,45 @@
+[Unit]
+Description=RTSP -> RTP local relay (ffmpeg)
+Wants=network-online.target rtsp2rtp-sdp-http.service
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+EnvironmentFile=/etc/usv-udp-router/video.env
+
+# Resolve CAM_URL from STREAM_VARIANT (main|sub) before exec'ing the
+# ffmpeg wrapper. Backwards compatible with a plain CAM_URL var.
+ExecStart=/usr/bin/bash -lc 'set -e; \
+  case "${STREAM_VARIANT:-main}" in \
+    off)  echo "STREAM_VARIANT=off; not starting ffmpeg" >&2; exit 0 ;; \
+    main) CAM_URL="${CAM_URL_MAIN:-${CAM_URL:-}}" ;; \
+    sub)  CAM_URL="${CAM_URL_SUB:-${CAM_URL:-}}" ;; \
+    *)    echo "invalid STREAM_VARIANT: ${STREAM_VARIANT}" >&2; exit 2 ;; \
+  esac; \
+  if [ -z "$CAM_URL" ]; then echo "no CAM_URL for variant ${STREAM_VARIANT}" >&2; exit 2; fi; \
+  export CAM_URL; \
+  exec /opt/usv-udp-router/scripts/rtsp2rtp_ffmpeg.sh'
+
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=10
+
+# Hardenings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/usv-udp-router/sdp
+
+StandardOutput=journal
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

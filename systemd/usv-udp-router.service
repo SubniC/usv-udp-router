@@ -1,0 +1,47 @@
+[Unit]
+Description=USV UDP Target Router API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=usv-udp-router
+Group=usv-udp-router
+WorkingDirectory=/opt/usv-udp-router
+
+Environment=PYTHONUNBUFFERED=1
+Environment=USV_UDP_ROUTER_CONFIG=/etc/usv-udp-router/config.json
+# Run as a non-root system user; restarts of consumer units go through
+# the sudoers rule installed at /etc/sudoers.d/usv-udp-router.
+Environment=USV_UDP_ROUTER_USE_SUDO=1
+# Optional: set a bearer token to require Authorization: Bearer <token>
+# Environment=USV_UDP_ROUTER_TOKEN=changeme
+# Optional: enable BlueOS dry-run on first boat deployment to validate calls
+# Environment=USV_UDP_ROUTER_BLUEOS_DRY_RUN=1
+
+ExecStart=/opt/usv-udp-router/.venv/bin/uvicorn usv_udp_router.app:app --host 0.0.0.0 --port 8089
+
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=usv-udp-router
+
+# Hardenings
+# NoNewPrivileges must be false because the API calls sudo -n for systemctl.
+# Several hardenings (RestrictSUIDSGID, LockPersonality, ProtectKernelTunables,
+# ProtectKernelModules, ProtectKernelLogs, ProtectClock, MemoryDenyWriteExecute,
+# RestrictNamespaces, RestrictRealtime, RestrictAddressFamilies) implicitly
+# force NoNewPrivileges=true and so block sudo's setuid bit — do NOT add them.
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+# The API writes .env files and backups under /etc/usv-udp-router. The
+# package code and venv live under /opt/usv-udp-router (read-only).
+ReadWritePaths=/etc/usv-udp-router
+ReadOnlyPaths=/opt/usv-udp-router
+
+[Install]
+WantedBy=multi-user.target

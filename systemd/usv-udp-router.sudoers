@@ -1,0 +1,31 @@
+# USV UDP Router — minimal NOPASSWD sudoers for the usv-udp-router system user.
+# Installed to /etc/sudoers.d/usv-udp-router with mode 0440.
+# Validate with: visudo -cf /etc/sudoers.d/usv-udp-router
+
+Cmnd_Alias USV_UDP_ROUTER_RESTART = \
+  /bin/systemctl restart xsens-nmea.service, \
+  /bin/systemctl restart StarFish.service, \
+  /bin/systemctl restart rtsp2rtp-local.service, \
+  /bin/systemctl restart rtsp2rtp-sdp-http.service, \
+  /usr/bin/systemctl restart xsens-nmea.service, \
+  /usr/bin/systemctl restart StarFish.service, \
+  /usr/bin/systemctl restart rtsp2rtp-local.service, \
+  /usr/bin/systemctl restart rtsp2rtp-sdp-http.service
+
+Cmnd_Alias USV_UDP_ROUTER_STOP = \
+  /bin/systemctl stop rtsp2rtp-local.service, \
+  /bin/systemctl stop rtsp2rtp-sdp-http.service, \
+  /usr/bin/systemctl stop rtsp2rtp-local.service, \
+  /usr/bin/systemctl stop rtsp2rtp-sdp-http.service
+
+Cmnd_Alias USV_UDP_ROUTER_QUERY = \
+  /bin/systemctl is-active xsens-nmea.service, \
+  /bin/systemctl is-active StarFish.service, \
+  /bin/systemctl is-active rtsp2rtp-local.service, \
+  /bin/systemctl is-active rtsp2rtp-sdp-http.service, \
+  /usr/bin/systemctl is-active xsens-nmea.service, \
+  /usr/bin/systemctl is-active StarFish.service, \
+  /usr/bin/systemctl is-active rtsp2rtp-local.service, \
+  /usr/bin/systemctl is-active rtsp2rtp-sdp-http.service
+
+usv-udp-router ALL=(root) NOPASSWD: USV_UDP_ROUTER_RESTART, USV_UDP_ROUTER_STOP, USV_UDP_ROUTER_QUERY

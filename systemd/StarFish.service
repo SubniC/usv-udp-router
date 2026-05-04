@@ -1,0 +1,45 @@
+[Unit]
+Description=Servicio sonar de barrido lateral (StarFish)
+Wants=network-online.target
+After=network-online.target dev-serial-by\x2did-usb\x2dBlueprint_StarFish450_SFP00000\x2dif01\x2dport0.device
+Requires=dev-serial-by\x2did-usb\x2dBlueprint_StarFish450_SFP00000\x2dif01\x2dport0.device
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=pi
+SupplementaryGroups=dialout
+WorkingDirectory=/home/pi/starfish-bridge
+
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/usv-udp-router/starfish.env
+
+ExecStartPre=/usr/bin/sleep 10
+ExecStart=/usr/bin/python3 /home/pi/starfish-bridge/run_bridge.py
+
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=starfish-sonar
+
+# Límites y rendimiento
+LimitNOFILE=65536
+IOSchedulingClass=best-effort
+IOSchedulingPriority=3
+Nice=5
+
+# Hardenings razonables
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=false
+ProtectKernelTunables=true
+ProtectControlGroups=true
+
+# Tiempo de parada limpio
+TimeoutStopSec=10
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
