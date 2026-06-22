@@ -173,4 +173,6 @@ pytest -q
 
 ---
 
+> **Aviso:** proyecto experimental que reconfigura flujos de control de un vehículo real; entregado _tal cual_, sin garantía, úsalo bajo tu responsabilidad y no para operación crítica de seguridad.
+
 _Un proyecto de mdps · 2026 · desarrollado en Murcia._
